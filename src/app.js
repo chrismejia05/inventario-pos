@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import prisma from './config/db.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -12,13 +13,18 @@ app.use(cors());
 app.use(express.json());
 
 
-// Ruta de salud 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    ok: true,
-    mensaje: 'POS activo',
-    entorno: process.env.NODE_ENV,
-  });
+app.get('/api/health', async (req, res, next) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.status(200).json({
+      ok: true,
+      mensaje: 'POS activo y conectado a SQL Server',
+      entorno: process.env.NODE_ENV,
+    });
+  } catch (error) {
+    next(error); 
+  }
 });
 
 app.use(notFoundHandler);

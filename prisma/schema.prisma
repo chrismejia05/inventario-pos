@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @db.VarChar(100)
+  email     String   @unique @db.VarChar(120)
+  password  String   @db.VarChar(255)
+  rol       String   @default("CAJERO") @db.VarChar(20)
+  activo    Boolean  @default(true)
+  creadoEn  DateTime @default(now())
+
+  ventas    Venta[]
+}
+
+model Categoria {
+  id          Int        @id @default(autoincrement())
+  nombre      String     @unique @db.VarChar(80)
+  descripcion String?    @db.VarChar(255) // El "?" significa NULL permitido
+
+  productos   Producto[]
+}
+
+model Producto {
+  id            Int             @id @default(autoincrement())
+  codigoBarras  String          @unique @db.VarChar(20)
+  nombre        String          @db.VarChar(100)
+  precioCompra  Decimal         @db.Decimal(10,2)
+  precioVenta   Decimal         @db.Decimal(10,2)
+  stock         Int             @default(0)
+  activo        Boolean         @default(true)
+  categoriaId   Int             
+  categoria     Categoria       @relation(fields: [categoriaId], references: [id])
+
+  detalles      DetalleVenta[]
+}
+
+model Venta {
+  id         Int         @id @default(autoincrement())
+  fecha      DateTime    @default(now())
+  total      Decimal     @db.Decimal(10,2)
+  usuarioId  Int          
+  usuario    Usuario     @relation(fields: [usuarioId], references: [id])    
+
+  detalles   DetalleVenta[]
+}
+
+model DetalleVenta {
+  id               Int         @id @default(autoincrement())
+  cantidad         Int         
+  precioUnitario   Decimal     @db.Decimal(10, 2)
+  subtotal         Decimal     @db.Decimal(10, 2)
+  ventaId          Int         @unique
+  venta            Venta       @relation(fields: [ventaId], references: [id])
+  productoId       Int         
+  producto         Producto    @relation(fields: [productoId], references: [id])
+}
