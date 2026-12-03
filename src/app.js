@@ -3,6 +3,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import prisma from './config/db.js';
+import categoriaRoutes from './routes/categoria.route.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -27,6 +28,7 @@ app.get('/api/health', async (req, res, next) => {
   }
 });
 
+app.use('/api/categorias', categoriaRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
