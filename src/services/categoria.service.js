@@ -25,7 +25,7 @@ export async function crearCategoria({ nombre, descripcion }) {
 export async function obtenerCategoriaId(id) {
   const categoriaId = Number(id);
   
-  if (isNaN(categoriaId)) throw new AppError('El ID de la categoría debe ser un número válido', 400);
+  if (Number.isNaN(categoriaId)) throw new AppError('El ID de la categoría debe ser un número válido', 400);
 
   const categoria = await prisma.categoria.findUnique({
     where: { id: categoriaId },
@@ -57,7 +57,7 @@ export async function actualizarCategoria(id, { nombre, descripcion }) {
 }
 
 export async function eliminarCategoria(id) {
-  
+
   const categoria = await obtenerCategoriaId(id);
 
   return await prisma.categoria.delete({
