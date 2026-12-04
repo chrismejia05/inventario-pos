@@ -5,6 +5,7 @@ import morgan from 'morgan';
 import prisma from './config/db.js';
 import categoriaRoutes from './routes/categoria.route.js';
 import productoRoutes from './routes/producto.route.js';
+import usuarioRoutes from './routes/usuario.route.js';
 import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
 
 const app = express();
@@ -31,6 +32,7 @@ app.get('/api/health', async (req, res, next) => {
 
 app.use('/api/categorias', categoriaRoutes);
 app.use('/api/productos', productoRoutes);
+app.use('/api/usuarios', usuarioRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

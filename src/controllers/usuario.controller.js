@@ -1,0 +1,42 @@
+import { obtenerUsuarios, crearUsuario, loginUsuario } from "../services/usuario.service.js";
+
+export async function getUsuarios(req, res, next) {
+    try {
+        const usuarios = await obtenerUsuarios();
+
+        res.status(200).json({
+            ok: true,
+            data: usuarios
+        });
+
+        console.log('¿Ya se envió respuesta después del .json()?:', res.headersSent);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function postUsuario(req, res, next) {
+    try {
+        const { usuario, token } = await crearUsuario(req.body);
+        res.status(201).json({
+            ok: true,
+            data: usuario,
+            token
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function postLogin(req, res, next) {
+    try {
+        const { usuario, token } = await loginUsuario(req.body);
+        res.status(200).json({
+            ok: true,
+            data: usuario,
+            token
+        });
+    } catch (error) {
+        next(error);
+    }
+}
