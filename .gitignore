@@ -3,7 +3,7 @@ node_modules/
 package-lock.json
 /src/generated/prisma
 .txt
-.agents\skills
-.claude\skills
-.windsurf\skills
+.agents/
+.claude/
+.windsurf/
 skills-lock.json
