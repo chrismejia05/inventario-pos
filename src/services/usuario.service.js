@@ -29,7 +29,6 @@ export async function obtenerUsuarios() {
 }
 
 export async function crearUsuario({ nombre, email, password, rol, activo }) {
-
     await UsuarioExiste(email);
 
     const hash = await bycrypt.hash(password, 12);
@@ -82,4 +81,54 @@ export async function loginUsuario({ email, password }) {
     usuario: usuarioFinal,
     token,
   };
+}
+
+export async function obtenerUsuarioId(id) {
+
+  const usuarioId = Number(id);
+
+  if (Number.isNaN(usuarioId)) throw new AppError('El ID del usuario debe ser un número válido', 400);
+
+  const usuario = await prisma.usuario.findUnique({
+    where: { id: usuarioId },
+    select: usuarioPublico
+  });
+
+  if (!usuario) throw new AppError('Usuario no encontrado', 404);
+
+  return usuario;
+}
+
+export async function actualizarUsuario(id, { nombre, email, password, rol, activo }) {
+  const usuario = await obtenerUsuarioId(id);
+
+  if (email && email !== usuario.email) await UsuarioExiste(email);
+
+  const datosActualizar = {
+    nombre,
+    email,
+    rol,
+    activo,
+  };
+
+  if (password) {
+    datosActualizar.password = await bycrypt.hash(password, 12);
+  }
+
+  return await prisma.usuario.update({
+    where: { id: usuario.id },
+    data: datosActualizar,
+    select: usuarioPublico,
+  });
+}
+
+export async function eliminarUsuario(id) {
+
+  const usuario = await obtenerUsuarioId(id);
+
+  return await prisma.usuario.delete({
+    where: { id: usuario.id },
+    select: usuarioPublico
+  });
+
 }

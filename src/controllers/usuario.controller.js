@@ -1,4 +1,4 @@
-import { obtenerUsuarios, crearUsuario, loginUsuario } from "../services/usuario.service.js";
+import { obtenerUsuarios, crearUsuario, loginUsuario, obtenerUsuarioId, actualizarUsuario, eliminarUsuario } from "../services/usuario.service.js";
 
 export async function getUsuarios(req, res, next) {
     try {
@@ -17,11 +17,10 @@ export async function getUsuarios(req, res, next) {
 
 export async function postUsuario(req, res, next) {
     try {
-        const { usuario, token } = await crearUsuario(req.body);
+        const usuario = await crearUsuario(req.body);
         res.status(201).json({
             ok: true,
-            data: usuario,
-            token
+            data: usuario
         });
     } catch (error) {
         next(error);
@@ -35,6 +34,42 @@ export async function postLogin(req, res, next) {
             ok: true,
             data: usuario,
             token
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function getUsuarioId(req, res, next) {
+    try {
+        const usuario = await obtenerUsuarioId(req.params.id);
+        res.status(200).json({
+            ok: true,
+            data: usuario
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function putUsuario(req, res, next) {
+    try {
+        const usuario = await actualizarUsuario(req.params.id, req.body);
+        res.status(200).json({
+            ok: true,
+            data: usuario
+        });
+    } catch (error) {
+        next(error);
+    }   
+}
+
+export async function deleteUsuario(req, res, next) {
+    try {
+        const usuario = await eliminarUsuario(req.params.id);
+        res.status(200).json({
+            ok: true,
+            data: usuario
         });
     } catch (error) {
         next(error);
