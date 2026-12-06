@@ -49,7 +49,7 @@ export async function putProducto(req, res, next) {
 }
 
 export async function deleteProducto(req, res, next) {
-    try {``
+    try {
         const productoEliminado = await eliminarProducto(req.params.id);
         res.status(200).json({
             ok: true,
