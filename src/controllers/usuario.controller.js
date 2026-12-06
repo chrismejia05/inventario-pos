@@ -1,4 +1,4 @@
-import { obtenerUsuarios, crearUsuario, loginUsuario, obtenerUsuarioId, actualizarUsuario, eliminarUsuario } from "../services/usuario.service.js";
+import { obtenerUsuarios, crearUsuario, loginUsuario, obtenerUsuarioId, actualizarUsuario, eliminarUsuario, cerrarSesion } from "../services/usuario.service.js";
 
 export async function getUsuarios(req, res, next) {
     try {
@@ -9,7 +9,6 @@ export async function getUsuarios(req, res, next) {
             data: usuarios
         });
 
-        console.log('¿Ya se envió respuesta después del .json()?:', res.headersSent);
     } catch (error) {
         next(error);
     }
@@ -70,6 +69,18 @@ export async function deleteUsuario(req, res, next) {
         res.status(200).json({
             ok: true,
             data: usuario
+        });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function postLogout(req, res, next) {
+    try {
+        await cerrarSesion(req.token, req.usuario.exp);
+        res.status(200).json({
+            ok: true,
+            mensaje: 'Sesión cerrada correctamente'
         });
     } catch (error) {
         next(error);

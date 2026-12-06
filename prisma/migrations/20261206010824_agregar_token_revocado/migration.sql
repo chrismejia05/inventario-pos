@@ -1,0 +1,26 @@
+BEGIN TRY
+
+BEGIN TRAN;
+
+-- CreateTable
+CREATE TABLE [dbo].[TokenRevocado] (
+    [id] INT NOT NULL IDENTITY(1,1),
+    [token] VARCHAR(500) NOT NULL,
+    [expiraEn] DATETIME2 NOT NULL,
+    [creadoEn] DATETIME2 NOT NULL CONSTRAINT [TokenRevocado_creadoEn_df] DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT [TokenRevocado_pkey] PRIMARY KEY CLUSTERED ([id]),
+    CONSTRAINT [TokenRevocado_token_key] UNIQUE NONCLUSTERED ([token])
+);
+
+COMMIT TRAN;
+
+END TRY
+BEGIN CATCH
+
+IF @@TRANCOUNT > 0
+BEGIN
+    ROLLBACK TRAN;
+END;
+THROW
+
+END CATCH
