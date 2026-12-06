@@ -60,3 +60,10 @@ model DetalleVenta {
   productoId       Int         
   producto         Producto    @relation(fields: [productoId], references: [id])
 }
+
+model TokenRevocado {
+  id       Int      @id @default(autoincrement())
+  token    String   @unique @db.VarChar(500)
+  expiraEn DateTime
+  creadoEn DateTime @default(now())
+}

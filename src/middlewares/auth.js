@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
+import prisma from '../config/db.js';
 import { AppError } from '../utils/appError.js';
 
-export function verificarToken(req, res, next) {
+export async function verificarToken(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) return next(new AppError('Acceso denegado: token no proporcionado', 401));
@@ -13,7 +14,14 @@ export function verificarToken(req, res, next) {
       algorithms: ['HS256'],
     });
 
+    const revocado = await prisma.tokenRevocado.findUnique({
+      where: { token },
+    });
+
+    if (revocado) return next(new AppError('Token revocado: la sesión ya fue cerrada', 401));
+
     req.usuario = decoded; // Guarda { id, rol } para usarlo en siguientes middlewares o controladores
+    req.token = token;
 
     next();
   } catch (error) {
@@ -32,3 +40,4 @@ export function verificarRol(...rolesPermitidos) {
     next();
   };
 }
+

@@ -50,7 +50,7 @@ export async function crearUsuario({ nombre, email, password, rol, activo }) {
     { expiresIn: '8h' } // options
     );
 
-    return { usuario, token };
+    return usuario;
 
 }
 
@@ -131,4 +131,21 @@ export async function eliminarUsuario(id) {
     select: usuarioPublico
   });
 
+}
+
+export async function cerrarSesion(token, exp) {
+  const expiraEn = new Date(exp * 1000);
+
+  await prisma.tokenRevocado.create({
+    data: {
+      token,
+      expiraEn,
+    },
+  });
+
+  await prisma.tokenRevocado.deleteMany({
+    where: {
+      expiraEn: { lt: new Date() },
+    },
+  });
 }
